@@ -1,0 +1,10 @@
+{
+  "mode": "pre",
+  "tag": "next",
+  "initialVersions": {
+    "express-mongo-guard": "0.0.0"
+  },
+  "changesets": [
+    "first-release"
+  ]
+}

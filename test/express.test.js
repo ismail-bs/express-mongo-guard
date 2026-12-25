@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const http = require('node:http');
 const { after, before, describe, test } = require('node:test');
 const multer = require('multer');
 const mongoGuard = require('../index.js');
@@ -152,6 +153,56 @@ for (const name of ['express4', 'express5']) {
     });
   });
 }
+
+// Correct order, and nothing to parse: no warning may come.
+for (const name of ['express4', 'express5']) {
+  const empty = {
+    'an empty body in chunks': ['POST', { 'transfer-encoding': 'chunked' }],
+    'an empty body': ['POST', { 'content-length': '0' }],
+    'no body, but a content type': ['GET', {}],
+  };
+  for (const [title, [method, extra]] of Object.entries(empty)) {
+    test(`no too early warning, ${name}, ${title}`, async (t) => {
+      const express = require(name);
+      const path = require.resolve('../index.js');
+      delete require.cache[path];
+      const freshGuard = require(path);
+      const codes = [];
+      const listen = (warning) => codes.push(warning.code);
+      process.on('warning', listen);
+      t.after(() => process.off('warning', listen));
+      const app = express();
+      app.use(express.json(), express.urlencoded({ extended: true }), freshGuard());
+      app.use((req, res) => res.end());
+      const server = app.listen(0, '127.0.0.1');
+      t.after(() => server.close());
+      await new Promise((resolve) => server.once('listening', resolve));
+      await new Promise((resolve, reject) => {
+        const headers = { 'content-type': 'application/json', ...extra };
+        const { port } = server.address();
+        const request = http.request({ port, host: '127.0.0.1', method, headers });
+        request.on('response', (response) => response.resume().on('end', resolve));
+        request.on('error', reject).end();
+      });
+      await new Promise(setImmediate);
+      assert.deepEqual(codes, []);
+    });
+  }
+}
+
+test('no too early warning when other code already reads the body as a stream', async () => {
+  const path = require.resolve('../index.js');
+  delete require.cache[path];
+  const freshGuard = require(path);
+  const codes = [];
+  const listen = (warning) => codes.push(warning.code);
+  process.on('warning', listen);
+  const headers = { 'content-type': 'application/json', 'content-length': '9' };
+  freshGuard()({ readableDidRead: true, readableEnded: false, headers }, {}, () => {});
+  await new Promise(setImmediate);
+  process.off('warning', listen);
+  assert.deepEqual(codes, []);
+});
 
 // A serverless platform puts the raw content in req.body before Express runs.
 for (const body of [Buffer.from('{"$ne":1}'), '{"$ne":1}', undefined, {}, { a: 1 }]) {

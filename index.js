@@ -110,6 +110,8 @@ function warnWhenTooEarly(req) {
   // Nobody has read the request yet. Express 4 parsers set `body` to {} even when they skip a
   // request, so `body` alone does not tell.
   if (warnedAboutOrder || req.readableDidRead !== false) return;
+  // A parser read it to the end and found nothing: an empty body sent in chunks.
+  if (req.readableEnded) return;
   const headers = req.headers || {};
   const hasBody =
     headers['transfer-encoding'] !== undefined || Number(headers['content-length']) > 0;

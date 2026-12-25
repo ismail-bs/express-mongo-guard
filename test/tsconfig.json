@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "target": "es2022",
+    "strict": true,
+    "esModuleInterop": true,
+    "noEmit": true,
+    "types": [],
+    "skipLibCheck": false
+  },
+  "files": ["types.cts", "types-default.cts", "types.mts"]
+}

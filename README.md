@@ -167,7 +167,7 @@ This is a second wall, not the only one.
   `{ [req.body.field]: req.body.value }`: the client can send `"field": "$where"`. Allow only the
   names that you expect.
 - It does not limit the size of a request. Its time and memory grow with the body. With the default
-  limit of Express (100 kB) that is a few milliseconds, but with a limit of many megabytes one request
+  limit of Express (100 kB) that is usually a few milliseconds, but with a limit of many megabytes one request
   can block the app or use up its memory. Keep the `limit` of the body parsers small.
 - It does not check cookies. If you use JSON cookies with `cookie-parser`, clean the ones you read:
   `sanitize(req.cookies.settings)`.

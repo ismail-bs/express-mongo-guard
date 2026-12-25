@@ -70,6 +70,7 @@ test('a replacement that is an operator itself is ignored: the key is removed', 
   for (const replaceWith of ['$', '$x', '.', 'a.b', '']) {
     assert.deepEqual(sanitize({ $ne: 1, a: 1 }, { replaceWith }), { a: 1 });
   }
+  assert.deepEqual(sanitize({ $ne: 1 }, { replaceWith: '.', allowDots: true }), {});
   // The text is used as it is: "$&" does not bring the removed "$" back.
   assert.deepEqual(sanitize({ $ne: 1 }, { replaceWith: 'x$&' }), { 'x$&ne': 1 });
 });

@@ -1,0 +1,48 @@
+# Early warning: the tests with what is not released yet, or is newer than the
+# lockfile. A red run blocks nothing.
+name: canary
+
+on:
+  schedule:
+    - cron: '47 5 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Next Node.js, node: 27-nightly, express: '5' }
+          - { name: Newest Express, node: 24, express: latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund express4@npm:express@4 "express5@npm:express@$EXPRESS"
+        env:
+          EXPRESS: ${{ matrix.express }}
+      - run: npm test
+
+  runtimes:
+    name: Newest runtimes and bundlers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node scripts/runtimes.mjs --all

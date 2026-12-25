@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problems: do not open an issue.** Use Security → Report a vulnerability. A request that gets an operator past the guard is a security problem.
+        Never paste real personal data; use fake data.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: package, Express or NestJS, Node.js
+      placeholder: 1.0.0, Express 5.3.0, Node.js 24
+    validations: { required: true }
+  - type: textarea
+    id: setup
+    attributes:
+      label: The lines with app.use(...), in order
+      render: js
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: The request, expected and actual result
+    validations: { required: true }

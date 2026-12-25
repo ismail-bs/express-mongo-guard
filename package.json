@@ -1,6 +1,6 @@
 {
   "name": "express-mongo-guard",
-  "version": "0.0.0",
+  "version": "1.0.0-next.0",
   "description": "Stops NoSQL injection in Express 4 and 5: removes MongoDB operators ($ne, $gt) from req.body, req.query and req.params, and never changes your values.",
   "keywords": [
     "express",
